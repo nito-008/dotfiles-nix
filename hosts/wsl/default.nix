@@ -1,8 +1,25 @@
 # NixOS-WSL host. Shared settings are in hosts/common.nix.
-{ username, ... }:
+{ pkgs, username, ... }:
 {
   wsl.enable = true;
   wsl.defaultUser = username;
+
+  # USB devices forwarded from Windows with usbipd-win
+  # (Windows: `usbipd bind --busid <id>` then `usbipd attach --wsl --busid <id>`).
+  wsl.usbip.enable = true;
+
+  # Android (adb / fastboot). android-udev-rules was replaced by systemd's
+  # uaccess rules, but WSL sessions have no seat, so uaccess never grants
+  # access; give the adbusers group the devices instead.
+  environment.systemPackages = [
+    pkgs.android-tools
+    pkgs.usbutils
+  ];
+  users.groups.adbusers = { };
+  users.users.${username}.extraGroups = [ "adbusers" ];
+  services.udev.extraRules = ''
+    SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ENV{ID_USB_INTERFACES}=="*:ff420?:*", MODE="0660", GROUP="adbusers"
+  '';
   networking.hostName = "nixos";
   system.stateVersion = "26.05";
 
