@@ -7,6 +7,8 @@
   # USB devices forwarded from Windows with usbipd-win
   # (Windows: `usbipd bind --busid <id>` then `usbipd attach --wsl --busid <id>`).
   wsl.usbip.enable = true;
+  # BUSID is the Windows-side physical port: plug the Pixel into the same port.
+  wsl.usbip.autoAttach = [ "2-2" ]; # Pixel 8a
 
   # Android (adb / fastboot). android-udev-rules was replaced by systemd's
   # uaccess rules, but WSL sessions have no seat, so uaccess never grants
