@@ -9,6 +9,9 @@
   wsl.usbip.enable = true;
   # BUSID is the Windows-side physical port: plug the Pixel into the same port.
   wsl.usbip.autoAttach = [ "2-2" "2-4" ];
+  # The NixOS-WSL usbip module does not load vhci_hcd; without it, attach fails.
+  # boot.kernelModules is ignored here (NixOS-WSL sets boot.kernel.enable = false).
+  environment.etc."modules-load.d/vhci-hcd.conf".text = "vhci-hcd\n";
 
   # Android (adb / fastboot). android-udev-rules was replaced by systemd's
   # uaccess rules, but WSL sessions have no seat, so uaccess never grants
