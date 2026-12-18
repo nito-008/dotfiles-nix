@@ -47,6 +47,8 @@
     nurl
     # Prefetch dependencies from npm
     prefetch-npm-deps
+    # Cloudflare Workers CLI
+    wrangler
     # Internet connection speed test CLI
     ookla-speedtest
     # Terminal clock
