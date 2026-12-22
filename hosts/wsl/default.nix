@@ -24,6 +24,8 @@
   users.users.${username}.extraGroups = [ "adbusers" ];
   services.udev.extraRules = ''
     SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ENV{ID_USB_INTERFACES}=="*:ff420?:*", MODE="0660", GROUP="adbusers"
+    # Give the WSL user serial access to this Pico W on reconnect.
+    SUBSYSTEM=="tty", KERNEL=="ttyACM*", ATTRS{idVendor}=="2e8a", ATTRS{serial}=="E663682593398C32", RUN+="${pkgs.acl.bin}/bin/setfacl -m u:${username}:rw $devnode"
   '';
   networking.hostName = "nixos";
   system.stateVersion = "26.05";
