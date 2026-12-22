@@ -61,6 +61,7 @@
         modified = "~";
         staged = "✓";
       };
+      gcloud.disabled = true;
       # Language/tool symbols (Nerd Font glyphs shown when inside a relevant project directory)
       package.symbol = "󰏗 ";
       aws.symbol = "  ";
