@@ -50,7 +50,13 @@
         inputs.nixpkgs.lib.nixosSystem {
           inherit pkgs;
           specialArgs = {
-            inherit inputs username githubUsername githubEmail enableTailscale;
+            inherit
+              inputs
+              username
+              githubUsername
+              githubEmail
+              enableTailscale
+              ;
           };
           modules = [
             ./hosts/common.nix
@@ -67,6 +73,19 @@
         };
     in
     {
+      homeConfigurations.browser-playground = inputs.home-manager.lib.homeManagerConfiguration {
+        inherit pkgs;
+        extraSpecialArgs = {
+          inherit
+            inputs
+            username
+            githubUsername
+            githubEmail
+            ;
+        };
+        modules = [ ./home/browser-playground.nix ];
+      };
+
       # ── NixOS ─────────────────────────────────────────────────────────────────
       # Keep each attribute name in sync with that host's networking.hostName;
       # `nixos-rebuild switch --flake <repo>` picks the one matching the hostname.
