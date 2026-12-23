@@ -1,6 +1,7 @@
 { pkgs, ... }:
 {
   environment.systemPackages = with pkgs; [
+    bitwarden-cli
     # Lightweight and flexible command-line JSON processor
     jq
     # HTTP/HTTPS download tool
