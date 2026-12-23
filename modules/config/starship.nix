@@ -1,4 +1,25 @@
 {
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+let
+  # NixOS exports a store path that long-lived terminals like Herdr can keep
+  # across rebuilds. Use a stable path for the system config only.
+  useSystemConfig = lib.mkAfter ''
+    if [[ $STARSHIP_CONFIG == /nix/store/*-starship.toml ]]; then
+      export STARSHIP_CONFIG=/etc/starship.toml
+    fi
+  '';
+in
+{
+  environment.etc."starship.toml".source =
+    (pkgs.formats.toml { }).generate "starship.toml"
+      config.programs.starship.settings;
+  programs.zsh.promptInit = useSystemConfig;
+  programs.bash.promptInit = useSystemConfig;
+
   # Ref: https://gist.github.com/mIcHyAmRaNe/a6ee5ca3311d61ae6f181e691643925d
   #
   # Prompt layout (two-line):
