@@ -31,6 +31,46 @@
     "L+ /bin/bash - - - - /run/current-system/sw/bin/bash"
   ];
 
+  # Swap: compressed RAM first, the SSD partition only as overflow.
+  # The SSD is slow under write load, so pages that were swapped to it made
+  # interactive programs stall on every swap-in long after memory was free again.
+  zramSwap = {
+    enable = true;
+    algorithm = "zstd";
+    memoryPercent = 50; # up to 8 GB of pages, held compressed in RAM
+    priority = 100; # used before the disk partition (priority -1)
+  };
+  boot.kernel.sysctl = {
+    "vm.swappiness" = 100; # zram swap-in is cheap; prefer it to dropping file cache
+    "vm.page-cluster" = 0; # no read-ahead on swap-in: zram has no seek cost
+    "vm.watermark_boost_factor" = 0;
+    "vm.watermark_scale_factor" = 125; # start reclaim a little earlier, in the background
+  };
+
+  # Writeback: flush early and in small pieces. The defaults (10% / 20% of RAM)
+  # let gigabytes of dirty pages pile up and then hit the slow SSD in one burst,
+  # which stalls every other program (and once timed out a write).
+  boot.kernel.sysctl."vm.dirty_background_bytes" = 64 * 1024 * 1024;
+  boot.kernel.sysctl."vm.dirty_bytes" = 256 * 1024 * 1024;
+
+  # I/O scheduler: BFQ keeps interactive reads responsive while builds, rsync
+  # and commits write in the background.
+  boot.kernelModules = [ "bfq" ];
+  services.udev.extraRules = ''
+    ACTION=="add|change", KERNEL=="sd[a-z]", ATTR{queue/rotational}=="0", ATTR{queue/scheduler}="bfq"
+  '';
+  fileSystems."/".options = [ "noatime" ]; # no metadata write for every read
+
+  # Nix builds and garbage collection run at idle CPU and I/O priority.
+  nix.daemonCPUSchedPolicy = "idle";
+  nix.daemonIOSchedClass = "idle";
+  # Free store space by itself before the disk fills up (it was at 97%).
+  nix.settings.min-free = 10 * 1024 * 1024 * 1024;
+  nix.settings.max-free = 30 * 1024 * 1024 * 1024;
+
+  services.journald.settings.Journal.SystemMaxUse = "500M"; # the journal had grown to 3.9 GB
+  powerManagement.cpuFreqGovernor = "performance"; # a desktop server on mains power
+
   nix.gc = {
     automatic = true;
     dates = "weekly";

@@ -33,6 +33,9 @@
     # Build automation
     gnumake
 
+    # Cloudflare Tunnel client
+    cloudflared
+
     # AppImage launcher - run AppImage binaries without extraction
     appimage-run
 
