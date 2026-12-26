@@ -18,6 +18,9 @@
   ];
   programs.git = {
     enable = true;
+    # Git LFS: bug-research keeps its heavy evidence (logs, screenshots, videos)
+    # in LFS, so the repository itself stays text-sized.
+    lfs.enable = true;
     config = {
       init = {
         defaultBranch = "main";
