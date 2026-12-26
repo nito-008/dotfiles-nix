@@ -61,6 +61,10 @@
   '';
   fileSystems."/".options = [ "noatime" ]; # no metadata write for every read
 
+  # TRIM every day instead of weekly: this SSD stalls on small writes when it has
+  # not been told about freed blocks (flushes took ~400 ms, under 1 ms after a trim).
+  services.fstrim.interval = "daily";
+
   # Nix builds and garbage collection run at idle CPU and I/O priority.
   nix.daemonCPUSchedPolicy = "idle";
   nix.daemonIOSchedClass = "idle";
