@@ -3,7 +3,6 @@
 { pkgs, username, ... }:
 {
   nix.settings = {
-    auto-optimise-store = true; # Deduplicate identical files in the Nix store
     experimental-features = [
       "nix-command"
       "flakes"

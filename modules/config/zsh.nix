@@ -1,5 +1,12 @@
 { pkgs, ... }:
 {
+  # direnv with nix-direnv (on by default in this module): the dev shell of a
+  # project is cached and re-evaluated only when its flake files change, and the
+  # hook is installed for interactive zsh only. The old `eval "$(direnv hook zsh)"`
+  # in shellInit ran in every zsh, also the non-interactive ones that agents and
+  # scripts start, and re-evaluated the flake on each of them.
+  programs.direnv.enable = true;
+
   programs.zsh = {
     enable = true;
     promptInit = "";
@@ -17,9 +24,6 @@
       export NPM_CONFIG_PREFIX="$HOME/.local"
       typeset -U path
       path=("$HOME/.local/bin" $path)
-
-      # Hook direnv into zsh for auto-loading .envrc files on directory change
-      eval "$(direnv hook zsh)"
 
       # Set Oh My Zsh custom directory (for custom themes and plugins)
       export ZSH_CUSTOM=$HOME/.config/oh-my-zsh

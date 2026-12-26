@@ -36,8 +36,6 @@ in
     ++ fontConfig.packages
     ++ (with pkgs; [
       inputs.nixvimConfig.packages.${pkgs.stdenv.hostPlatform.system}.default
-      direnv
-      nix-direnv
       tmux
       uv
       (lib.setPrio 20 clang)
@@ -103,6 +101,12 @@ in
         "TextEditor"
       ];
     };
+  };
+
+  # Replaces the hook that modules/config/zsh.nix used to put in shellInit.
+  programs.direnv = {
+    enable = true;
+    nix-direnv.enable = true;
   };
 
   programs.git = {

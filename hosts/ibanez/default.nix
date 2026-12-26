@@ -65,6 +65,16 @@
   nix.daemonCPUSchedPolicy = "idle";
   nix.daemonIOSchedClass = "idle";
   # Free store space by itself before the disk fills up (it was at 97%).
+  # Deduplicate the store once a week at night instead of on every store write:
+  # auto-optimise-store hashed and hard-linked each file as it was added, which
+  # doubled the disk work of every copy into the store on this slow SSD.
+  nix.optimise = {
+    automatic = true;
+    dates = [ "Sun 04:30" ];
+  };
+  # A build from source that starts by mistake must not take every core and the disk.
+  nix.settings.max-jobs = 1;
+  nix.settings.cores = 2; # of 4
   nix.settings.min-free = 10 * 1024 * 1024 * 1024;
   nix.settings.max-free = 30 * 1024 * 1024 * 1024;
 
