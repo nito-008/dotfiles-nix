@@ -118,6 +118,10 @@
   environment.systemPackages = with pkgs; [
     #  vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
     #  wget
+    # bug-research: the filing tool signs in to a venue by itself. bws reads the credentials from Bitwarden
+    # Secrets Manager (machine account, one project, read only); chromium runs its own profile for that.
+    bws
+    chromium
   ];
 
   # Some programs need SUID wrappers, can be configured further or are
